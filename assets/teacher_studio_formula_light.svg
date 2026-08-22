@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 307 54" width="307" height="54">
+    <style>
+        .ts-box { fill: none; stroke: #ffffff; stroke-width: 1.3; }
+        .ts-math { font-family: 'Times New Roman', 'Cambria Math', 'Latin Modern Math', serif; fill: #ffffff; }
+        .ts-bracket { fill: none; stroke: #ffffff; stroke-width: 1.3; }
+        .ts-line { stroke: #ffffff; stroke-width: 1.3; }
+    </style>
+    <!-- Outer Rectangular Frame -->
+    <rect class="ts-box" x="1.5" y="1.5" width="304" height="51" rx="2" />
+    
+    <!-- Fraction: d / d(Studio) -->
+    <text class="ts-math" x="49" y="20" font-size="16" font-style="italic" text-anchor="middle">d</text>
+    <line class="ts-line" x1="10" y1="26" x2="88" y2="26" />
+    <text class="ts-math" x="49" y="42" font-size="16" text-anchor="middle">
+        <tspan font-style="italic">d</tspan><tspan font-style="normal">(Studio)</tspan>
+    </text>
+    
+    <!-- Left Bracket '[' -->
+    <path class="ts-bracket" d="M99 9 H93 V45 H99" />
+    
+    <!-- Integral Symbol '∫' -->
+    <text class="ts-math" x="102" y="36" font-size="30" font-style="normal">∫</text>
+    
+    <!-- Expression: Teacher d(Whiteboard) -->
+    <text class="ts-math" x="124" y="33" font-size="16">
+        <tspan font-style="normal">Teacher </tspan><tspan font-style="italic">d</tspan><tspan font-style="normal">(Whiteboard)</tspan>
+    </text>
+    
+    <!-- Right Bracket ']' -->
+    <path class="ts-bracket" d="M292 9 H298 V45 H292" />
+</svg>
