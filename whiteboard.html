@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Studio — Split-Screen PDF & Interactive Whiteboard</title>
+    <meta name="description" content="Split-screen workspace with interactive digital whiteboard and embedded PDF reader for teaching and solving math questions.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- PDF.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-dark: #0f1115;
+            --bg-panel: #181b21;
+            --bg-card: #21252d;
+            --bg-toolbar: rgba(28, 32, 40, 0.92);
+            --border-color: rgba(255, 255, 255, 0.12);
+            --border-focus: #3b82f6;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --danger: #ef4444;
+            --success: #10b981;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-panel: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  HEADER BAR                            */
+        /* ══════════════════════════════════════ */
+        .studio-header {
+            height: 56px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 100;
+            flex-shrink: 0;
+            gap: 12px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .header-logo {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-badge {
+            background: var(--accent-glow);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: nowrap;
+        }
+
+        .preset-btn-group {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .preset-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .preset-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.4);
+        }
+
+        .select-pdf-dropdown {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            outline: none;
+            max-width: 240px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .select-pdf-dropdown:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-action:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-action.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  MAIN SPLIT CONTAINER                  */
+        /* ══════════════════════════════════════ */
+        .split-workspace {
+            display: flex;
+            flex: 1;
+            width: 100vw;
+            height: calc(100vh - 56px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pane {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: flex-basis 0.05s ease-out;
+        }
+
+        .pane-whiteboard {
+            flex-basis: 50%;
+            background: #ffffff;
+            z-index: 1;
+        }
+
+        .pane-pdf {
+            flex-basis: 50%;
+            background: #14171d;
+            border-left: 1px solid var(--border-color);
+            z-index: 1;
+        }
+
+        /* RESIZER BAR */
+        .resizer {
+            width: 8px;
+            height: 100%;
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            cursor: col-resize;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background: var(--accent);
+        }
+
+        .resizer-handle {
+            width: 4px;
+            height: 36px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  WHITEBOARD TOOLBAR & CANVAS           */
+        /* ══════════════════════════════════════ */
+        .wb-toolbar {
+            height: 48px;
+            background: var(--bg-toolbar);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0 8px;
+            gap: 6px;
+            z-index: 20;
+            flex-shrink: 0;
+            color: var(--text-primary);
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .wb-toolbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .wb-tool-group {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .wb-btn {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.05rem;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .wb-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+
+        .wb-btn.active {
+            background: var(--accent);
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.5);
+            font-weight: bold;
+        }
+
+        .divider-v {
+            width: 1px;
+            height: 24px;
+            background: var(--border-color);
+            margin: 0 4px;
+        }
+
+        .color-swatch {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.15);
+        }
+
+        .color-swatch.active {
+            border-color: #ffffff;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+            transform: scale(1.15);
+        }
+
+        .color-picker-input {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .size-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .size-slider {
+            width: 80px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .wb-canvas-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+        }
+
+        #wb-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  PDF READER CONTROLS & CANVAS          */
+        /* ══════════════════════════════════════ */
+        .pdf-toolbar {
+            height: 48px;
+            background: var(--bg-toolbar);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            gap: 10px;
+            z-index: 20;
+            flex-shrink: 0;
+            color: var(--text-primary);
+        }
+
+        .pdf-page-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+        }
+
+        .pdf-page-input {
+            width: 44px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            text-align: center;
+            border-radius: var(--radius-sm);
+            padding: 3px;
+            font-size: 0.82rem;
+        }
+
+        .pdf-viewer-scroll {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            background: #14171d;
+        }
+
+        .pdf-canvas-wrapper {
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-radius: 6px;
+            background: #ffffff;
+            margin-bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        #pdf-canvas {
+            display: block;
+            margin: 0 auto;
+        }
+
+        #pdf-native-frame {
+            width: 100% !important;
+            height: 85vh !important;
+            min-height: 700px;
+            border: none;
+            border-radius: 6px;
+            background: #ffffff;
+        }
+
+        /* Crop selection overlay on PDF */
+        #pdf-crop-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        .crop-selection-box {
+            position: absolute;
+            border: 2px dashed #3b82f6;
+            background: rgba(59, 130, 246, 0.2);
+            pointer-events: none;
+        }
+
+        /* Toast notification */
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(16, 185, 129, 0.95);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Background grid options */
+        .canvas-bg-light { background: #ffffff !important; }
+        .canvas-bg-grid {
+            background-color: #ffffff !important;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 0, 0, 0.08) 1px, transparent 1px) !important;
+            background-size: 24px 24px !important;
+        }
+        .canvas-bg-ruled {
+            background-color: #faf8f5 !important;
+            background-image: linear-gradient(rgba(59, 130, 246, 0.15) 1px, transparent 1px) !important;
+            background-size: 100% 28px !important;
+        }
+        .canvas-bg-dark {
+            background-color: #1e2430 !important;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) !important;
+            background-size: 24px 24px !important;
+        }
+        .canvas-bg-blueprint {
+            background-color: #0d3b66 !important;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px) !important;
+            background-size: 20px 20px !important;
+        }
+
+        /* Text Input element overlay on canvas */
+        .wb-text-overlay {
+            position: absolute;
+            background: transparent;
+            border: 1px dashed var(--accent);
+            color: #000;
+            font-family: 'Inter', sans-serif;
+            font-size: 18px;
+            outline: none;
+            padding: 4px;
+            min-width: 100px;
+            z-index: 50;
+        }
+
+        /* Resizable & Draggable Question Card on Whiteboard */
+        .wb-placed-question {
+            position: absolute;
+            z-index: 45;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            background: #ffffff;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            min-width: 160px;
+            min-height: 90px;
+        }
+
+        .wb-placed-question .q-header {
+            background: #1e293b;
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: move;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+        }
+
+        .wb-placed-question .q-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .wb-placed-question .q-header button {
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            color: #f1f5f9;
+            cursor: pointer;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: background 0.15s ease;
+        }
+
+        .wb-placed-question .q-header button:hover {
+            background: #3b82f6;
+            color: #ffffff;
+        }
+
+        .wb-placed-question .q-header button.btn-del:hover {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .wb-placed-question .q-body {
+            flex: 1;
+            overflow: hidden;
+            padding: 4px;
+            background: #ffffff;
+            border-bottom-left-radius: 6px;
+            border-bottom-right-radius: 6px;
+        }
+
+        .wb-placed-question .q-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+        }
+
+        .wb-placed-question .q-resize-handle {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #3b82f6;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            right: -8px;
+            bottom: -8px;
+            cursor: nwse-resize;
+            z-index: 50;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .wb-toolbar, .pdf-toolbar {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .wb-toolbar::-webkit-scrollbar, .pdf-toolbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  RESPONSIVE WORKSPACE & TOOLBAR RULES  */
+        /* ══════════════════════════════════════ */
+        html, body {
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .studio-container {
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        @media (max-width: 900px) {
+            .studio-header {
+                padding: 0 10px;
+            }
+            .header-badge {
+                display: none;
+            }
+            .select-pdf-dropdown {
+                max-width: 140px;
+                font-size: 0.76rem;
+            }
+            .preset-btn-group {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .studio-header {
+                height: auto;
+                min-height: 46px;
+                padding: 6px 8px;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+                gap: 6px;
+            }
+            .select-pdf-dropdown {
+                max-width: 110px;
+                font-size: 0.72rem;
+            }
+            .btn-action {
+                font-size: 0.72rem;
+                padding: 4px 8px;
+            }
+            .wb-toolbar {
+                padding: 4px 6px;
+                gap: 4px;
+            }
+            .wb-btn {
+                width: 32px;
+                height: 32px;
+            }
+            .size-slider-container {
+                max-width: 70px !important;
+            }
+        }
+
+        @media (max-width: 768px) and (orientation: portrait) {
+            .split-workspace {
+                flex-direction: column;
+            }
+            .resizer {
+                width: 100%;
+                height: 8px;
+                cursor: row-resize;
+                border-top: 1px solid var(--border-color);
+                border-bottom: 1px solid var(--border-color);
+                border-left: none;
+                border-right: none;
+            }
+            .resizer-handle {
+                width: 36px;
+                height: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ══════════════════════════════════════ -->
+    <!--  STUDIO HEADER TOOLBAR                 -->
+    <!-- ══════════════════════════════════════ -->
+    <header class="studio-header">
+        <a href="index.html" class="header-brand">
+            <span class="header-logo">Atul Baj&pi;</span>
+            <span class="header-badge">Teacher Studio</span>
+        </a>
+
+        <div class="header-controls">
+            <!-- Screen Split Presets -->
+            <div class="preset-btn-group">
+                <button class="preset-btn" onclick="setSplitPreset(100, 0, this)">WB Only</button>
+                <button class="preset-btn active" onclick="setSplitPreset(50, 50, this)">50 : 50</button>
+                <button class="preset-btn" onclick="setSplitPreset(70, 30, this)">70 : 30</button>
+                <button class="preset-btn" onclick="setSplitPreset(30, 70, this)">30 : 70</button>
+                <button class="preset-btn" onclick="setSplitPreset(0, 100, this)">PDF Only</button>
+            </div>
+
+            <!-- PDF Select Dropdown -->
+            <select id="pdf-selector" class="select-pdf-dropdown" onchange="loadSelectedPDF(this.value)">
+                <optgroup label="NCERT Exemplar Class XII">
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit01_Relations_And_Functions.pdf">Ch 1 — Relations & Functions</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit02_Inverse_Trigonometric_Functions.pdf">Ch 2 — Inverse Trig Functions</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit03_Matrices.pdf">Ch 3 — Matrices</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit04_Determinants.pdf">Ch 4 — Determinants</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit05_Continuity_And_Differentiability.pdf">Ch 5 — Continuity & Differentiability</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit06_Application_Of_Derivatives.pdf">Ch 6 — Application of Derivatives</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit07_Integrals.pdf">Ch 7 — Integrals</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit08_Application_Of_Integrals.pdf">Ch 8 — Application of Integrals</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit09_Differential_Equations.pdf">Ch 9 — Differential Equations</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit10_Vector_Algebra.pdf">Ch 10 — Vector Algebra</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit11_Three_Dimensional_Geometry.pdf">Ch 11 — 3D Geometry</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit12_Linear_Programming.pdf">Ch 12 — Linear Programming</option>
+                    <option value="books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit13_Probability.pdf">Ch 13 — Probability</option>
+                </optgroup>
+                <optgroup label="Board Examination Papers">
+                    <option value="pyq/icse-class-12-2025-mathematics-question-paper-pdf-mar-03-2025-1781592112.pdf">2025 Mathematics Paper</option>
+                    <option value="pyq/icse-class-12-2024-mathematics-question-paper-pdf-feb-20-2024-1781593134.pdf">2024 Mathematics Paper</option>
+                    <option value="pyq/icse-class-12-2023-mathematics-question-paper-pdf-feb-20-2023-1781594964.pdf">2023 Mathematics Paper</option>
+                    <option value="pyq/icse-class-12-2022-semester-2-mathematics-question-paper-pdf-may-09-2022-1781608485.pdf">2022 Sem 2 Paper</option>
+                    <option value="pyq/icse-class-12-2020-mathematics-question-paper-pdf-mar-11-2020-1781688174.pdf">2020 Mathematics Paper</option>
+                </optgroup>
+            </select>
+
+            <!-- Local PDF & Photo Upload -->
+            <label class="btn-action" title="Open local PDF document or image/photo file">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                <span>Open File / Photo</span>
+                <input type="file" id="pdf-file-input" accept="application/pdf,image/*" style="display:none;" onchange="handleCustomPDFUpload(event)">
+            </label>
+
+            <!-- Question Snap Tool -->
+            <button id="btn-crop-snap" class="btn-action" onclick="toggleQuestionCropMode()" title="Crop question from PDF to Whiteboard">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"></path><path d="M18 22V8a2 2 0 0 0-2-2H2"></path></svg>
+                <span>Crop Question</span>
+            </button>
+
+            <!-- Home / Exit link -->
+            <a href="index.html" class="btn-action" title="Exit to Main Screen">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>Exit</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════════ -->
+    <!--  SPLIT WORKSPACE CONTAINER             -->
+    <!-- ══════════════════════════════════════ -->
+    <div class="split-workspace" id="split-workspace">
+        
+        <!-- ── LEFT PANE: WHITEBOARD ── -->
+        <div class="pane pane-whiteboard" id="pane-whiteboard">
+            
+            <!-- WHITEBOARD TOOLBAR -->
+            <div class="wb-toolbar" id="wb-toolbar-el">
+                <!-- Drawing Mode Buttons -->
+                <div class="wb-tool-group">
+                    <button class="wb-btn active" id="tool-pen" onclick="setTool('pen')" title="Pen (Freehand)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    </button>
+                    <button class="wb-btn" id="tool-highlighter" onclick="setTool('highlighter')" title="Highlighter">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h3l6-6"></path><path d="m22 2-7.5 7.5"></path><path d="m14 6 4 4"></path></svg>
+                    </button>
+                    <button class="wb-btn" id="tool-eraser" onclick="setTool('eraser')" title="Eraser">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l12-12a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L10 21"></path><path d="m22 21-12 0"></path></svg>
+                    </button>
+                    <div class="divider-v"></div>
+                    <button class="wb-btn" id="tool-line" onclick="setTool('line')" title="Straight Line">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"></line></svg>
+                    </button>
+                    <button class="wb-btn" id="tool-arrow" onclick="setTool('arrow')" title="Arrow">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"></line><polyline points="10 5 19 5 19 14"></polyline></svg>
+                    </button>
+                    <button class="wb-btn" id="tool-rect" onclick="setTool('rect')" title="Rectangle">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+                    </button>
+                    <button class="wb-btn" id="tool-circle" onclick="setTool('circle')" title="Circle">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle></svg>
+                    </button>
+                    <button class="wb-btn" id="tool-grid-stamp" onclick="setTool('grid-stamp')" title="Cartesian Axis Stamp">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="12" x2="21" y2="12"></line><line x1="12" y1="3" x2="12" y2="21"></line></svg>
+                    </button>
+                    <button class="wb-btn" id="tool-text" onclick="setTool('text')" title="Text Annotation">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line><line x1="9" y1="20" x2="15" y2="20"></line></svg>
+                    </button>
+                </div>
+
+                <div class="divider-v"></div>
+
+                <!-- Priority Actions: Undo, Redo, Clear Canvas, Download -->
+                <div class="wb-tool-group">
+                    <button class="wb-btn" onclick="undoWB()" title="Undo (Ctrl+Z)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+                    </button>
+                    <button class="wb-btn" onclick="redoWB()" title="Redo (Ctrl+Y)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path></svg>
+                    </button>
+                    <button class="wb-btn" onclick="clearWB()" title="Clear Canvas" style="color: #ef4444 !important;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                    <button class="wb-btn" onclick="exportWB()" title="Export PNG Image">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </button>
+                </div>
+
+                <div class="divider-v"></div>
+
+                <!-- Whiteboard Canvas Zoom Controls -->
+                <div class="wb-tool-group">
+                    <button class="wb-btn" onclick="zoomWB(-0.1)" title="Zoom Out Whiteboard (Fit Huge Sums)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                    </button>
+                    <span id="wb-zoom-text" style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; user-select: none;" onclick="resetWBZoom()" title="Reset Zoom to 100%">100%</span>
+                    <button class="wb-btn" onclick="zoomWB(0.1)" title="Zoom In Whiteboard">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                    </button>
+                </div>
+
+                <div class="divider-v"></div>
+
+                <!-- Color Swatches -->
+                <div class="wb-tool-group">
+                    <div class="color-swatch active" style="background:#000000;" onclick="setColor('#000000', this)"></div>
+                    <div class="color-swatch" style="background:#e63946;" onclick="setColor('#e63946', this)"></div>
+                    <div class="color-swatch" style="background:#1d3557;" onclick="setColor('#1d3557', this)"></div>
+                    <div class="color-swatch" style="background:#2a9d8f;" onclick="setColor('#2a9d8f', this)"></div>
+                    <div class="color-swatch" style="background:#e9c46a;" onclick="setColor('#e9c46a', this)"></div>
+                    <div class="color-swatch" style="background:#9d4edd;" onclick="setColor('#9d4edd', this)"></div>
+                    <input type="color" id="custom-color-picker" class="color-picker-input" value="#000000" onchange="setColor(this.value, null)" title="Custom Color">
+                </div>
+
+                <div class="divider-v"></div>
+
+                <!-- Line Width Slider -->
+                <div class="size-slider-container" style="max-width: 90px;">
+                    <span id="brush-size-text">3px</span>
+                    <input type="range" id="brush-size" class="size-slider" min="1" max="40" value="3" oninput="setBrushSize(this.value)">
+                </div>
+
+                <div class="divider-v"></div>
+
+                <!-- Canvas Background Options -->
+                <div class="wb-tool-group">
+                    <select id="bg-select" class="select-pdf-dropdown" style="max-width: 90px; padding: 4px;" onchange="setCanvasBackground(this.value)">
+                        <option value="grid">Grid Paper</option>
+                        <option value="light">Plain White</option>
+                        <option value="ruled">Ruled Paper</option>
+                        <option value="dark">Chalkboard</option>
+                        <option value="blueprint">Blueprint</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- CANVAS WORKSPACE -->
+            <div class="wb-canvas-container canvas-bg-grid" id="wb-container">
+                <canvas id="wb-canvas"></canvas>
+            </div>
+        </div>
+
+        <!-- ── RESIZER DIVIDER ── -->
+        <div class="resizer" id="drag-resizer">
+            <div class="resizer-handle"></div>
+        </div>
+
+        <!-- ── RIGHT PANE: PDF READER ── -->
+        <div class="pane pane-pdf" id="pane-pdf">
+            
+            <!-- PDF DISPLAY AREA -->
+            <div class="pdf-viewer-scroll" id="pdf-scroll-container">
+                <div class="pdf-canvas-wrapper" id="pdf-wrapper">
+                    <canvas id="pdf-canvas"></canvas>
+                    <iframe id="pdf-native-frame" style="display:none; width:100%; height:100%; min-height:85vh; border:none; border-radius:8px; background:#ffffff;"></iframe>
+                    <div id="pdf-crop-overlay"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-msg" class="toast-msg">Question cropped and added to Whiteboard!</div>
+
+    <!-- MINIMAL SLIDE TO CLEAR MODAL -->
+    <div id="clear-slide-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 16px;">
+        <div style="background: #14161b; border: 1px solid rgba(255,255,255,0.15); padding: 20px 18px; border-radius: 16px; max-width: 290px; width: 100%; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.8);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                <span style="color: #ffffff; font-family: 'Cinzel', serif; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.5px;">Clear Canvas</span>
+                <button onclick="closeClearSlideModal()" style="background: transparent; border: none; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 2px 4px;">✕</button>
+            </div>
+
+            <!-- SLIDER TRACK -->
+            <div id="clear-slide-track" style="position: relative; width: 100%; height: 42px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 24px; overflow: hidden; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: none;">
+                <span id="clear-slide-label" style="font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; pointer-events: none;">SLIDE TO CLEAR ➔</span>
+                <div id="clear-slide-handle" style="position: absolute; left: 3px; top: 3px; width: 36px; height: 36px; background: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ffffff; cursor: grab; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5); transition: left 0.1s ease-out;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MINIMAL UNDER DEVELOPMENT MODAL -->
+    <div id="under-dev-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 99999; align-items: center; justify-content: center; padding: 16px;">
+        <div style="background: #14161b; border: 1px solid rgba(255,255,255,0.12); padding: 20px 18px; border-radius: 14px; max-width: 290px; width: 100%; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.6);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                <span style="color: #ffffff; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.3px;">Under Development</span>
+                <button onclick="closeUnderDevModal()" style="background: transparent; border: none; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 2px 4px;">✕</button>
+            </div>
+            <p style="color: #94a3b8; font-family: 'Inter', sans-serif; font-size: 0.82rem; line-height: 1.45; margin: 0 0 16px 0; text-align: left;">The <strong>Crop Question</strong> feature is currently under active development and will be available in an upcoming update.</p>
+            <button onclick="closeUnderDevModal()" style="background: rgba(255,255,255,0.08); color: #ffffff; border: 1px solid rgba(255,255,255,0.15); width: 100%; padding: 8px 0; border-radius: 8px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: background 0.15s ease;">Got it</button>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ -->
+    <!--  JAVASCRIPT LOGIC                      -->
+    <!-- ══════════════════════════════════════ -->
+    <script>
+        /* ══════════════════════════════════════ */
+        /*  GLOBAL STATE & INITIALIZATION        */
+        /* ══════════════════════════════════════ */
+        let currentTool = 'pen';
+        let currentColor = '#000000';
+        let currentSize = 3;
+        let currentBg = 'grid';
+
+        // Undo / Redo stacks
+        const undoStack = [];
+        const redoStack = [];
+        const MAX_STACK = 25;
+
+        // PDF.js State
+        let pdfDoc = null;
+        let pdfPageNum = 1;
+        let pdfScale = 1.25;
+        let pdfRotation = 0;
+        let isCroppingPDF = false;
+
+        // Canvas elements
+        const wbCanvas = document.getElementById('wb-canvas');
+        const wbCtx = wbCanvas.getContext('2d', { willReadFrequently: true });
+        const wbContainer = document.getElementById('wb-container');
+
+        const pdfCanvas = document.getElementById('pdf-canvas');
+        const pdfCtx = pdfCanvas.getContext('2d');
+        const pdfCropOverlay = document.getElementById('pdf-crop-overlay');
+
+        // Resize Canvas crispness
+        function resizeWBCanvas() {
+            const rect = wbContainer.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            
+            // Save current canvas content
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = wbCanvas.width;
+            tempCanvas.height = wbCanvas.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            if (wbCanvas.width > 0 && wbCanvas.height > 0) {
+                tempCtx.drawImage(wbCanvas, 0, 0);
+            }
+
+            wbCanvas.width = rect.width * dpr;
+            wbCanvas.height = rect.height * dpr;
+            wbCtx.scale(dpr, dpr);
+
+            // Restore canvas content
+            if (tempCanvas.width > 0 && tempCanvas.height > 0) {
+                wbCtx.drawImage(tempCanvas, 0, 0, tempCanvas.width / dpr, tempCanvas.height / dpr);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            resizeWBCanvas();
+            saveWBState();
+            
+            // Parse URL params for preloaded PDF
+            const urlParams = new URLSearchParams(window.location.search);
+            let pdfParam = urlParams.get('pdf') || urlParams.get('pyq');
+            if (pdfParam) {
+                pdfParam = decodeURIComponent(pdfParam);
+                const pdfSelect = document.getElementById('pdf-selector');
+                if (pdfSelect) pdfSelect.value = pdfParam;
+                loadSelectedPDF(pdfParam);
+            } else {
+                const pdfSelect = document.getElementById('pdf-selector');
+                if (pdfSelect && pdfSelect.value) {
+                    loadSelectedPDF(pdfSelect.value);
+                }
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            resizeWBCanvas();
+            if (pdfDoc) renderPDFPage();
+        });
+
+        /* ══════════════════════════════════════ */
+        /*  WHITEBOARD DRAWING ENGINE             */
+        /* ══════════════════════════════════════ */
+        let isDrawing = false;
+        let startX = 0, startY = 0;
+        let currentX = 0, currentY = 0;
+        let snapshotImageData = null;
+
+        function setTool(toolName) {
+            currentTool = toolName;
+            document.querySelectorAll('.wb-tool-group .wb-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('tool-' + toolName);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (toolName === 'highlighter') {
+                if (currentColor === '#000000' || !currentColor) {
+                    const yellowSwatch = document.querySelectorAll('.color-swatch')[4];
+                    setColor('#e9c46a', yellowSwatch);
+                }
+            }
+        }
+
+        function setColor(colorHex, swatchEl) {
+            currentColor = colorHex;
+            if (swatchEl) {
+                document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+                swatchEl.classList.add('active');
+            }
+            if (currentTool === 'eraser') {
+                setTool('pen');
+            }
+        }
+
+        function setBrushSize(sizeVal) {
+            currentSize = parseInt(sizeVal, 10);
+            document.getElementById('brush-size-text').textContent = currentSize + 'px';
+        }
+
+        function setCanvasBackground(bgType) {
+            currentBg = bgType;
+            wbContainer.className = 'wb-canvas-container canvas-bg-' + bgType;
+            if (bgType === 'dark' || bgType === 'blueprint') {
+                if (currentColor === '#000000') setColor('#ffffff', null);
+            }
+        }
+
+        let wbZoomScale = 1.0;
+
+        function zoomWB(delta) {
+            wbZoomScale = Math.max(0.4, Math.min(3.0, wbZoomScale + delta));
+            updateWBZoomTransform();
+        }
+
+        function resetWBZoom() {
+            wbZoomScale = 1.0;
+            updateWBZoomTransform();
+        }
+
+        function updateWBZoomTransform() {
+            if (wbCanvas) {
+                wbCanvas.style.transformOrigin = '0 0';
+                wbCanvas.style.transform = `scale(${wbZoomScale})`;
+            }
+            if (wbContainer) {
+                const baseGridSize = 24;
+                const scaledGrid = Math.round(baseGridSize * wbZoomScale);
+                wbContainer.style.backgroundSize = `${scaledGrid}px ${scaledGrid}px`;
+            }
+            const badge = document.getElementById('wb-zoom-text');
+            if (badge) {
+                badge.textContent = Math.round(wbZoomScale * 100) + '%';
+            }
+        }
+
+        function getWBMousePos(e) {
+            const rect = wbCanvas.getBoundingClientRect();
+            const scaleX = wbCanvas.width / rect.width;
+            const scaleY = wbCanvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        // Pointer event listeners for Whiteboard
+        wbCanvas.addEventListener('pointerdown', (e) => {
+            isDrawing = true;
+            const pos = getWBMousePos(e);
+            startX = pos.x;
+            startY = pos.y;
+            currentX = pos.x;
+            currentY = pos.y;
+
+            snapshotImageData = wbCtx.getImageData(0, 0, wbCanvas.width, wbCanvas.height);
+
+            wbCtx.beginPath();
+            wbCtx.moveTo(startX, startY);
+
+            if (currentTool === 'highlighter') {
+                wbCtx.lineCap = 'square';
+                wbCtx.lineJoin = 'miter';
+                wbCtx.lineWidth = Math.max(16, currentSize * 5) / wbZoomScale;
+                wbCtx.globalAlpha = 0.45;
+                if (currentBg === 'dark' || currentBg === 'blueprint') {
+                    wbCtx.globalCompositeOperation = 'screen';
+                } else {
+                    wbCtx.globalCompositeOperation = 'multiply';
+                }
+            } else if (currentTool === 'eraser') {
+                wbCtx.lineCap = 'round';
+                wbCtx.lineJoin = 'round';
+                wbCtx.lineWidth = Math.max(14, currentSize * 4) / wbZoomScale;
+                wbCtx.globalAlpha = 1.0;
+                wbCtx.globalCompositeOperation = 'destination-out';
+            } else {
+                wbCtx.lineCap = 'round';
+                wbCtx.lineJoin = 'round';
+                wbCtx.lineWidth = currentSize / wbZoomScale;
+                wbCtx.globalAlpha = 1.0;
+                wbCtx.globalCompositeOperation = 'source-over';
+            }
+
+            wbCtx.strokeStyle = currentColor;
+
+            if (currentTool === 'text') {
+                isDrawing = false;
+                addTextInput(startX, startY);
+            }
+        });
+
+        wbCanvas.addEventListener('pointermove', (e) => {
+            if (!isDrawing) return;
+            const pos = getWBMousePos(e);
+            currentX = pos.x;
+            currentY = pos.y;
+
+            if (currentTool === 'pen' || currentTool === 'highlighter' || currentTool === 'eraser') {
+                wbCtx.lineTo(currentX, currentY);
+                wbCtx.stroke();
+            } else if (['line', 'arrow', 'rect', 'circle', 'grid-stamp'].includes(currentTool)) {
+                // Restore canvas state to prevent dragging ghost outlines
+                wbCtx.putImageData(snapshotImageData, 0, 0);
+
+                wbCtx.beginPath();
+                wbCtx.strokeStyle = currentColor;
+                wbCtx.lineWidth = currentSize / wbZoomScale;
+                wbCtx.fillStyle = currentColor;
+                wbCtx.lineCap = 'round';
+                wbCtx.lineJoin = 'round';
+                wbCtx.globalAlpha = 1.0;
+                wbCtx.globalCompositeOperation = 'source-over';
+
+                if (currentTool === 'line') {
+                    wbCtx.moveTo(startX, startY);
+                    wbCtx.lineTo(currentX, currentY);
+                    wbCtx.stroke();
+                } else if (currentTool === 'arrow') {
+                    drawArrow(startX, startY, currentX, currentY);
+                } else if (currentTool === 'rect') {
+                    wbCtx.strokeRect(startX, startY, currentX - startX, currentY - startY);
+                } else if (currentTool === 'circle') {
+                    const radius = Math.hypot(currentX - startX, currentY - startY);
+                    wbCtx.arc(startX, startY, radius, 0, 2 * Math.PI);
+                    wbCtx.stroke();
+                } else if (currentTool === 'grid-stamp') {
+                    drawCartesianAxes(startX, startY, currentX, currentY);
+                }
+            }
+        });
+
+        wbCanvas.addEventListener('pointerup', () => {
+            if (isDrawing) {
+                isDrawing = false;
+                wbCtx.globalCompositeOperation = 'source-over';
+                wbCtx.globalAlpha = 1.0;
+                saveWBState();
+            }
+        });
+
+        /* ══════════════════════════════════════ */
+        /*  TOUCH 2-FINGER PINCH-TO-ZOOM GESTURE  */
+        /* ══════════════════════════════════════ */
+        let initialPinchDistance = 0;
+        let initialPinchZoom = 1.0;
+
+        wbCanvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                if (isDrawing) {
+                    isDrawing = false;
+                    if (snapshotImageData) wbCtx.putImageData(snapshotImageData, 0, 0);
+                }
+                const t1 = e.touches[0];
+                const t2 = e.touches[1];
+                initialPinchDistance = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+                initialPinchZoom = wbZoomScale;
+            }
+        }, { passive: false });
+
+        wbCanvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2) {
+                e.preventDefault();
+                const t1 = e.touches[0];
+                const t2 = e.touches[1];
+                const currentDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+                if (initialPinchDistance > 0) {
+                    const scaleFactor = currentDist / initialPinchDistance;
+                    wbZoomScale = Math.max(0.4, Math.min(3.0, initialPinchZoom * scaleFactor));
+                    updateWBZoomTransform();
+                }
+            }
+        }, { passive: false });
+
+        const endPinch = (e) => {
+            if (e.touches.length < 2) {
+                initialPinchDistance = 0;
+            }
+        };
+        wbCanvas.addEventListener('touchend', endPinch);
+        wbCanvas.addEventListener('touchcancel', endPinch);
+
+        function drawArrow(fromX, fromY, toX, toY) {
+            const headLen = 14;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            wbCtx.moveTo(fromX, fromY);
+            wbCtx.lineTo(toX, toY);
+            wbCtx.stroke();
+
+            wbCtx.beginPath();
+            wbCtx.moveTo(toX, toY);
+            wbCtx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+            wbCtx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+            wbCtx.closePath();
+            wbCtx.fill();
+        }
+
+        function drawCartesianAxes(x1, y1, x2, y2) {
+            const width = Math.abs(x2 - x1);
+            const height = Math.abs(y2 - y1);
+            const centerX = Math.min(x1, x2) + width / 2;
+            const centerY = Math.min(y1, y2) + height / 2;
+
+            // Draw X and Y Axes
+            wbCtx.beginPath();
+            wbCtx.moveTo(centerX - width / 2, centerY);
+            wbCtx.lineTo(centerX + width / 2, centerY);
+            wbCtx.moveTo(centerX, centerY - height / 2);
+            wbCtx.lineTo(centerX, centerY + height / 2);
+            wbCtx.stroke();
+
+            // Arrowheads
+            drawArrow(centerX, centerY, centerX + width / 2, centerY);
+            drawArrow(centerX, centerY, centerX - width / 2, centerY);
+            drawArrow(centerX, centerY, centerX, centerY - height / 2);
+            drawArrow(centerX, centerY, centerX, centerY + height / 2);
+        }
+
+        function addTextInput(x, y) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'wb-text-overlay';
+            input.style.left = x + 'px';
+            input.style.top = y + 'px';
+            input.style.color = currentColor;
+            wbContainer.appendChild(input);
+
+            setTimeout(() => input.focus(), 50);
+
+            input.addEventListener('keydown', (evt) => {
+                if (evt.key === 'Enter') {
+                    commitText();
+                }
+            });
+
+            input.addEventListener('blur', commitText);
+
+            function commitText() {
+                if (input.value.trim() !== '') {
+                    wbCtx.font = '20px Inter, sans-serif';
+                    wbCtx.fillStyle = currentColor;
+                    wbCtx.fillText(input.value, x, y + 20);
+                    saveWBState();
+                }
+                if (input.parentNode) {
+                    input.parentNode.removeChild(input);
+                }
+            }
+        }
+
+        /* UNDO & REDO LOGIC */
+        function saveWBState() {
+            if (undoStack.length >= MAX_STACK) undoStack.shift();
+            undoStack.push(wbCtx.getImageData(0, 0, wbCanvas.width, wbCanvas.height));
+            redoStack.length = 0; // clear redo
+        }
+
+        function undoWB() {
+            if (undoStack.length > 1) {
+                redoStack.push(undoStack.pop());
+                const prevState = undoStack[undoStack.length - 1];
+                wbCtx.putImageData(prevState, 0, 0);
+            }
+        }
+
+        function redoWB() {
+            if (redoStack.length > 0) {
+                const nextState = redoStack.pop();
+                undoStack.push(nextState);
+                wbCtx.putImageData(nextState, 0, 0);
+            }
+        }
+
+        /* SLIDE TO CLEAR LOGIC */
+        let isSlidingClear = false;
+
+        function openClearSlideModal() {
+            const modal = document.getElementById('clear-slide-modal');
+            const handle = document.getElementById('clear-slide-handle');
+            if (modal && handle) {
+                handle.style.left = '4px';
+                handle.style.transition = 'none';
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeClearSlideModal() {
+            const modal = document.getElementById('clear-slide-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function clearWB() {
+            openClearSlideModal();
+        }
+
+        function performClearWB() {
+            wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
+            saveWBState();
+            closeClearSlideModal();
+            showToast('Whiteboard Canvas Cleared!');
+        }
+
+        // Initialize Slide-to-Clear Drag Handling
+        document.addEventListener('DOMContentLoaded', () => {
+            const track = document.getElementById('clear-slide-track');
+            const handle = document.getElementById('clear-slide-handle');
+
+            if (track && handle) {
+                const getEventX = (e) => e.touches ? e.touches[0].clientX : e.clientX;
+
+                const startSlide = (e) => {
+                    isSlidingClear = true;
+                    handle.style.transition = 'none';
+                    handle.style.cursor = 'grabbing';
+                };
+
+                const moveSlide = (e) => {
+                    if (!isSlidingClear) return;
+                    const trackRect = track.getBoundingClientRect();
+                    const maxLeft = trackRect.width - handle.offsetWidth - 8;
+                    let currentLeft = getEventX(e) - trackRect.left - (handle.offsetWidth / 2);
+
+                    if (currentLeft < 4) currentLeft = 4;
+                    if (currentLeft > maxLeft) currentLeft = maxLeft;
+
+                    handle.style.left = currentLeft + 'px';
+
+                    // Trigger clear when dragged past 88% of track width
+                    if (currentLeft >= maxLeft * 0.88) {
+                        isSlidingClear = false;
+                        performClearWB();
+                    }
+                };
+
+                const endSlide = () => {
+                    if (!isSlidingClear) return;
+                    isSlidingClear = false;
+                    handle.style.transition = 'left 0.25s ease-out';
+                    handle.style.left = '4px';
+                    handle.style.cursor = 'grab';
+                };
+
+                handle.addEventListener('mousedown', startSlide);
+                handle.addEventListener('touchstart', startSlide, { passive: true });
+
+                window.addEventListener('mousemove', moveSlide);
+                window.addEventListener('touchmove', moveSlide, { passive: true });
+
+                window.addEventListener('mouseup', endSlide);
+                window.addEventListener('touchend', endSlide);
+            }
+
+            const wbToolbarEl = document.getElementById('wb-toolbar-el');
+            if (wbToolbarEl) {
+                wbToolbarEl.addEventListener('wheel', (e) => {
+                    if (e.deltaY !== 0) {
+                        e.preventDefault();
+                        wbToolbarEl.scrollLeft += e.deltaY;
+                    }
+                }, { passive: false });
+            }
+        });
+
+        function exportWB() {
+            const link = document.createElement('a');
+            link.download = 'whiteboard_notes.png';
+            link.href = wbCanvas.toDataURL('image/png');
+            link.click();
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  PDF.JS RENDERING & CONTROLS           */
+        /* ══════════════════════════════════════ */
+        let currentRenderTask = null;
+
+        function fetchPDFAsArrayBuffer(url, onSuccess, onError) {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', url, true);
+            xhr.responseType = 'arraybuffer';
+            xhr.onload = function() {
+                if ((xhr.status === 200 || xhr.status === 0) && xhr.response && xhr.response.byteLength > 0) {
+                    onSuccess(xhr.response);
+                } else {
+                    onError(new Error('Status ' + xhr.status));
+                }
+            };
+            xhr.onerror = function(err) {
+                onError(err);
+            };
+            xhr.send();
+        }
+
+        function showNativePDFFallback(pdfUrl) {
+            const pdfCanvas = document.getElementById('pdf-canvas');
+            const pdfFrame = document.getElementById('pdf-native-frame');
+            const pdfWrapper = document.getElementById('pdf-wrapper');
+            if (pdfCanvas && pdfFrame) {
+                pdfCanvas.style.display = 'none';
+                pdfFrame.style.display = 'block';
+                pdfFrame.style.width = '100%';
+                pdfFrame.style.height = '85vh';
+                if (pdfWrapper) pdfWrapper.style.width = '100%';
+                pdfFrame.src = pdfUrl;
+                showToast('Loaded PDF document');
+            }
+        }
+
+        function showCanvasPDFViewer() {
+            const pdfCanvas = document.getElementById('pdf-canvas');
+            const pdfFrame = document.getElementById('pdf-native-frame');
+            if (pdfCanvas && pdfFrame) {
+                pdfCanvas.style.display = 'block';
+                pdfFrame.style.display = 'none';
+            }
+        }
+
+        let currentPDFUrl = 'books/NCERT_Exemplar_Class_12/Unit01_Relations_and_Functions.pdf';
+
+        function loadSelectedPDF(pdfSource) {
+            showToast('Loading PDF document...');
+            if (typeof pdfSource === 'string') {
+                currentPDFUrl = pdfSource;
+            }
+
+            if (currentRenderTask) {
+                try { currentRenderTask.cancel(); } catch(e) {}
+                currentRenderTask = null;
+            }
+
+            if (typeof pdfSource === 'string') {
+                // Fetch local ArrayBuffer in main thread to bypass Worker file:// CORS restrictions
+                const xhr = new XMLHttpRequest();
+                xhr.open('GET', pdfSource, true);
+                xhr.responseType = 'arraybuffer';
+                xhr.onload = function() {
+                    if (xhr.response && xhr.response.byteLength > 0) {
+                        renderPDFFromData({ data: new Uint8Array(xhr.response) }, () => {
+                            showNativePDFFallback(pdfSource);
+                        });
+                    } else {
+                        renderPDFFromData({ url: pdfSource }, () => {
+                            showNativePDFFallback(pdfSource);
+                        });
+                    }
+                };
+                xhr.onerror = function() {
+                    fetch(pdfSource)
+                        .then(res => res.arrayBuffer())
+                        .then(ab => {
+                            renderPDFFromData({ data: new Uint8Array(ab) }, () => {
+                                showNativePDFFallback(pdfSource);
+                            });
+                        })
+                        .catch(() => {
+                            renderPDFFromData({ url: pdfSource }, () => {
+                                showNativePDFFallback(pdfSource);
+                            });
+                        });
+                };
+                xhr.send();
+            } else if (pdfSource instanceof ArrayBuffer || pdfSource instanceof Uint8Array) {
+                renderPDFFromData({ data: pdfSource });
+            } else {
+                renderPDFFromData(pdfSource);
+            }
+        }
+
+        function renderPDFFromData(pdfConfig, onErrorCallback) {
+            let finalConfig = (typeof pdfConfig === 'string') ? { url: pdfConfig } : Object.assign({}, pdfConfig);
+            finalConfig.cMapUrl = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/';
+            finalConfig.cMapPacked = true;
+            finalConfig.disableRange = true;
+            finalConfig.disableStream = true;
+            finalConfig.disableAutoFetch = true;
+
+            pdfjsLib.getDocument(finalConfig).promise.then(pdf => {
+                showCanvasPDFViewer();
+                pdfDoc = pdf;
+                pdfPageNum = 1;
+                const pageCountEl = document.getElementById('pdf-page-count');
+                if (pageCountEl) pageCountEl.textContent = pdf.numPages;
+                const pageNumEl = document.getElementById('pdf-page-num');
+                if (pageNumEl) pageNumEl.value = 1;
+                fitPDFWidth();
+            }).catch(err => {
+                console.error("PDF load error:", err);
+                if (onErrorCallback) {
+                    onErrorCallback(err);
+                } else if (pdfConfig && pdfConfig.url) {
+                    showNativePDFFallback(pdfConfig.url);
+                } else {
+                    showToast('Failed to load PDF: ' + (err.message || 'Error'));
+                }
+            });
+        }
+
+        function handleCustomPDFUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.type && file.type.startsWith('image/')) {
+                showToast('Opening photo / image...');
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    renderImageToPDFCanvas(evt.target.result);
+                };
+                reader.onerror = function() {
+                    showToast('Failed to read image file.');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                showToast('Opening local PDF document...');
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    loadSelectedPDF(evt.target.result);
+                };
+                reader.onerror = function() {
+                    showToast('Failed to read PDF file.');
+                };
+                reader.readAsArrayBuffer(file);
+            }
+        }
+
+        function renderImageToPDFCanvas(dataUrl) {
+            showCanvasPDFViewer();
+            const img = new Image();
+            img.onload = () => {
+                const container = document.getElementById('pdf-scroll-container');
+                const containerW = Math.max(280, (container ? container.clientWidth : 500) - 40);
+                const scale = containerW / img.naturalWidth;
+
+                pdfCanvas.width = containerW;
+                pdfCanvas.height = img.naturalHeight * scale;
+
+                pdfCtx.clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+                pdfCtx.drawImage(img, 0, 0, pdfCanvas.width, pdfCanvas.height);
+
+                pdfDoc = null; // Clear PDF state
+                showToast('Photo loaded! You can crop questions or diagrams onto Whiteboard.');
+            };
+            img.src = dataUrl;
+        }
+
+        function renderPDFPage() {
+            if (!pdfDoc) return;
+
+            if (currentRenderTask) {
+                try { currentRenderTask.cancel(); } catch(e) {}
+                currentRenderTask = null;
+            }
+
+            pdfDoc.getPage(pdfPageNum).then(page => {
+                const viewport = page.getViewport({ scale: pdfScale, rotation: pdfRotation });
+                pdfCanvas.width = viewport.width;
+                pdfCanvas.height = viewport.height;
+
+                const renderContext = {
+                    canvasContext: pdfCtx,
+                    viewport: viewport
+                };
+
+                const renderTask = page.render(renderContext);
+                currentRenderTask = renderTask;
+
+                renderTask.promise.then(() => {
+                    currentRenderTask = null;
+                    const zoomValEl = document.getElementById('pdf-zoom-val');
+                    if (zoomValEl) zoomValEl.textContent = Math.round(pdfScale * 100) + '%';
+                }).catch(err => {
+                    if (err && err.name !== 'RenderingCancelledException') {
+                        console.error("PDF render error:", err);
+                    }
+                });
+            });
+        }
+
+        function prevPDFPage() {
+            if (pdfPageNum <= 1) return;
+            pdfPageNum--;
+            document.getElementById('pdf-page-num').value = pdfPageNum;
+            renderPDFPage();
+        }
+
+        function nextPDFPage() {
+            if (!pdfDoc || pdfPageNum >= pdfDoc.numPages) return;
+            pdfPageNum++;
+            document.getElementById('pdf-page-num').value = pdfPageNum;
+            renderPDFPage();
+        }
+
+        function jumpPDFPage(pageNum) {
+            const num = parseInt(pageNum, 10);
+            if (pdfDoc && num >= 1 && num <= pdfDoc.numPages) {
+                pdfPageNum = num;
+                renderPDFPage();
+            }
+        }
+
+        function zoomPDF(delta) {
+            pdfScale = Math.max(0.5, Math.min(3.0, pdfScale + delta));
+            renderPDFPage();
+        }
+
+        function fitPDFWidth() {
+            if (!pdfDoc) return;
+            const panePDF = document.getElementById('pane-pdf');
+            const paneWidth = panePDF ? panePDF.clientWidth : (window.innerWidth * 0.5);
+            const targetWidth = Math.max(320, paneWidth - 48);
+
+            pdfDoc.getPage(pdfPageNum).then(page => {
+                const unscaledViewport = page.getViewport({ scale: 1.0 });
+                pdfScale = targetWidth / unscaledViewport.width;
+                renderPDFPage();
+            });
+        }
+
+        function rotatePDF() {
+            pdfRotation = (pdfRotation + 90) % 360;
+            renderPDFPage();
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  QUESTION CROP & SNAPSHOT TO CANVAS    */
+        /* ══════════════════════════════════════ */
+        function toggleQuestionCropMode() {
+            showUnderDevModal();
+        }
+
+        function showUnderDevModal() {
+            const modal = document.getElementById('under-dev-modal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeUnderDevModal() {
+            const modal = document.getElementById('under-dev-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        let cropRawStartX = 0, cropRawStartY = 0;
+        let isSelectingCrop = false;
+
+        pdfCropOverlay.addEventListener('pointerdown', (e) => {
+            if (!isCroppingPDF) return;
+            isSelectingCrop = true;
+            const rect = pdfCropOverlay.getBoundingClientRect();
+            cropRawStartX = e.clientX - rect.left;
+            cropRawStartY = e.clientY - rect.top;
+
+            pdfCropOverlay.innerHTML = '<div class="crop-selection-box" id="crop-box"></div>';
+            const box = document.getElementById('crop-box');
+            if (box) {
+                box.style.left = cropRawStartX + 'px';
+                box.style.top = cropRawStartY + 'px';
+                box.style.width = '0px';
+                box.style.height = '0px';
+            }
+        });
+
+        pdfCropOverlay.addEventListener('pointermove', (e) => {
+            if (!isSelectingCrop) return;
+            const rect = pdfCropOverlay.getBoundingClientRect();
+            const currentX = e.clientX - rect.left;
+            const currentY = e.clientY - rect.top;
+
+            const box = document.getElementById('crop-box');
+            if (box) {
+                box.style.left = Math.min(cropRawStartX, currentX) + 'px';
+                box.style.top = Math.min(cropRawStartY, currentY) + 'px';
+                box.style.width = Math.abs(currentX - cropRawStartX) + 'px';
+                box.style.height = Math.abs(currentY - cropRawStartY) + 'px';
+            }
+        });
+
+        pdfCropOverlay.addEventListener('pointerup', (e) => {
+            if (!isSelectingCrop) return;
+            isSelectingCrop = false;
+
+            const overlayRect = pdfCropOverlay.getBoundingClientRect();
+            const rawEndX = e.clientX - overlayRect.left;
+            const rawEndY = e.clientY - overlayRect.top;
+
+            const selectionW = Math.abs(rawEndX - cropRawStartX);
+            const selectionH = Math.abs(rawEndY - cropRawStartY);
+
+            if (selectionW > 10 && selectionH > 10) {
+                // Calculate exact canvas bitmap scaling ratios
+                const canvasRect = pdfCanvas.getBoundingClientRect();
+                if (!canvasRect || canvasRect.width === 0 || pdfCanvas.width === 0) {
+                    showToast('Please wait for PDF / Photo to load before cropping!');
+                    toggleQuestionCropMode();
+                    return;
+                }
+
+                const scaleX = pdfCanvas.width / canvasRect.width;
+                const scaleY = pdfCanvas.height / canvasRect.height;
+
+                const startCanvasX = (Math.min(cropRawStartX, rawEndX)) * scaleX;
+                const startCanvasY = (Math.min(cropRawStartY, rawEndY)) * scaleY;
+                const cropW = Math.max(1, selectionW * scaleX);
+                const cropH = Math.max(1, selectionH * scaleY);
+
+                // Crop portion from PDF Canvas bitmap
+                const croppedCanvas = document.createElement('canvas');
+                croppedCanvas.width = cropW;
+                croppedCanvas.height = cropH;
+                const croppedCtx = croppedCanvas.getContext('2d');
+
+                croppedCtx.drawImage(
+                    pdfCanvas,
+                    startCanvasX, startCanvasY, cropW, cropH,
+                    0, 0, cropW, cropH
+                );
+
+                // Create interactive resizable and draggable question card on Whiteboard
+                createResizableQuestionCard(croppedCanvas.toDataURL(), selectionW, selectionH);
+            }
+
+            toggleQuestionCropMode();
+        });
+
+        /* ══════════════════════════════════════ */
+        /*  RESIZABLE & DRAGGABLE QUESTION CARDS  */
+        /* ══════════════════════════════════════ */
+        function createResizableQuestionCard(imgDataUrl, selectionW, selectionH) {
+            const containerWB = document.getElementById('wb-container');
+            if (!containerWB) return;
+
+            const cardId = 'q-card-' + Date.now();
+            const card = document.createElement('div');
+            card.className = 'wb-placed-question';
+            card.id = cardId;
+
+            // Calculate starting dimensions
+            const maxW = Math.max(240, Math.min(selectionW, containerWB.clientWidth * 0.75));
+            const aspect = (selectionH && selectionW) ? (selectionH / selectionW) : 0.6;
+            const cardW = maxW;
+            const cardH = Math.max(100, (maxW * aspect) + 28); // +28px for header bar
+
+            card.style.left = '30px';
+            card.style.top = '30px';
+            card.style.width = cardW + 'px';
+            card.style.height = cardH + 'px';
+
+            card.innerHTML = `
+                <div class="q-header">
+                    <span>📷 Question Snippet</span>
+                    <div class="q-actions">
+                        <button class="btn-del" title="Delete question" onclick="removeQuestionCard('${cardId}')">✕</button>
+                    </div>
+                </div>
+                <div class="q-body">
+                    <img src="${imgDataUrl}" class="q-img" />
+                </div>
+                <div class="q-resize-handle"></div>
+            `;
+
+            containerWB.appendChild(card);
+            makeCardDraggableAndResizable(card);
+            showToast('Question pasted! Drag header to move, bottom-right handle to resize.');
+        }
+
+        function makeCardDraggableAndResizable(card) {
+            const header = card.querySelector('.q-header');
+            const resizeHandle = card.querySelector('.q-resize-handle');
+
+            // Dragging Logic
+            let isDragging = false;
+            let dragStartX = 0, dragStartY = 0, initialLeft = 0, initialTop = 0;
+
+            header.addEventListener('pointerdown', (e) => {
+                if (e.target.tagName === 'BUTTON') return;
+                isDragging = true;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                initialLeft = card.offsetLeft;
+                initialTop = card.offsetTop;
+                card.style.zIndex = '100';
+                try { header.setPointerCapture(e.pointerId); } catch(err) {}
+            });
+
+            header.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+                card.style.left = Math.max(0, initialLeft + dx) + 'px';
+                card.style.top = Math.max(0, initialTop + dy) + 'px';
+            });
+
+            const stopDrag = (e) => {
+                if (isDragging) {
+                    isDragging = false;
+                    try { header.releasePointerCapture(e.pointerId); } catch(err) {}
+                }
+            };
+            header.addEventListener('pointerup', stopDrag);
+            header.addEventListener('pointercancel', stopDrag);
+
+            // Resizing Logic
+            let isResizingCard = false;
+            let resizeStartX = 0, resizeStartY = 0, initialW = 0, initialH = 0;
+
+            resizeHandle.addEventListener('pointerdown', (e) => {
+                e.stopPropagation();
+                isResizingCard = true;
+                resizeStartX = e.clientX;
+                resizeStartY = e.clientY;
+                initialW = card.offsetWidth;
+                initialH = card.offsetHeight;
+                try { resizeHandle.setPointerCapture(e.pointerId); } catch(err) {}
+            });
+
+            resizeHandle.addEventListener('pointermove', (e) => {
+                if (!isResizingCard) return;
+                const dw = e.clientX - resizeStartX;
+                const dh = e.clientY - resizeStartY;
+                card.style.width = Math.max(140, initialW + dw) + 'px';
+                card.style.height = Math.max(80, initialH + dh) + 'px';
+            });
+
+            const stopResize = (e) => {
+                if (isResizingCard) {
+                    isResizingCard = false;
+                    try { resizeHandle.releasePointerCapture(e.pointerId); } catch(err) {}
+                }
+            };
+            resizeHandle.addEventListener('pointerup', stopResize);
+            resizeHandle.addEventListener('pointercancel', stopResize);
+        }
+
+        function removeQuestionCard(cardId) {
+            const card = document.getElementById(cardId);
+            if (card) card.remove();
+        }
+
+        function stampQuestionToCanvas(cardId) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            const img = card.querySelector('.q-img');
+            if (!img) return;
+
+            const rect = card.getBoundingClientRect();
+            const wbRect = wbCanvas.getBoundingClientRect();
+            const targetX = rect.left - wbRect.left;
+            const targetY = rect.top - wbRect.top + 28; // offset header
+            const targetW = rect.width - 8;
+            const targetH = rect.height - 36;
+
+            const prevComp = wbCtx.globalCompositeOperation;
+            wbCtx.globalCompositeOperation = 'source-over';
+            wbCtx.drawImage(img, targetX, targetY, targetW, targetH);
+            wbCtx.globalCompositeOperation = prevComp;
+
+            saveWBState();
+            card.remove();
+            showToast('Question stamped onto Whiteboard canvas!');
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  SPLIT SCREEN RESIZER                  */
+        /* ══════════════════════════════════════ */
+        const resizer = document.getElementById('drag-resizer');
+        const paneWB = document.getElementById('pane-whiteboard');
+        const panePDF = document.getElementById('pane-pdf');
+        let isResizing = false;
+
+        resizer.addEventListener('pointerdown', (e) => {
+            isResizing = true;
+            resizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isResizing) return;
+            const totalWidth = window.innerWidth;
+            const wbPercent = Math.max(10, Math.min(90, (e.clientX / totalWidth) * 100));
+            setSplitPercent(wbPercent);
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (isResizing) {
+                isResizing = false;
+                resizer.classList.remove('dragging');
+                document.body.style.cursor = 'default';
+                resizeWBCanvas();
+                if (pdfDoc) fitPDFWidth();
+            }
+        });
+
+        function setSplitPercent(wbPercent) {
+            paneWB.style.flexBasis = wbPercent + '%';
+            panePDF.style.flexBasis = (100 - wbPercent) + '%';
+            
+            if (wbPercent === 0) {
+                paneWB.style.display = 'none';
+                resizer.style.display = 'none';
+            } else if (wbPercent === 100) {
+                panePDF.style.display = 'none';
+                resizer.style.display = 'none';
+            } else {
+                paneWB.style.display = 'flex';
+                panePDF.style.display = 'flex';
+                resizer.style.display = 'flex';
+            }
+        }
+
+        function setSplitPreset(wbP, pdfP, btnEl) {
+            document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnEl) {
+                btnEl.classList.add('active');
+            } else if (window.event && window.event.target) {
+                window.event.target.classList.add('active');
+            }
+
+            setSplitPercent(wbP);
+            setTimeout(() => {
+                resizeWBCanvas();
+                if (pdfDoc) fitPDFWidth();
+            }, 100);
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  TOAST UTILITY                         */
+        /* ══════════════════════════════════════ */
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

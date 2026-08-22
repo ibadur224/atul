@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathematics — Atul Bajπ | Cinematic Experience</title>
+    <meta name="description"
+        content="A cinematic scrollytelling experience through Class XII Mathematics with Atul Bajπ — hand-drawn artwork meets interactive design.">
+
+    <!-- Google Fonts — Editorial + Sketch-Compatible -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ══════════════════════════════════════ */
+        /*  GRAPHITE DESIGN SYSTEM — DARK THEME  */
+        /*  Chalk-on-blackboard aesthetic         */
+        /* ══════════════════════════════════════ */
+        :root {
+            --paper: #111111;
+            --paper-warm: #1a1a1a;
+            --ink: #e8e6e1;
+            --ink-soft: #c8c6c1;
+            --ink-muted: #9a9a9a;
+            --ink-faint: #6e6e6e;
+            --graphite: #d0d0d0;
+            --graphite-light: #b8b8b8;
+            --pencil-line: rgba(255, 255, 255, 0.1);
+            --pencil-stroke: rgba(255, 255, 255, 0.15);
+            --surface: rgba(30, 30, 30, 0.72);
+            --surface-solid: rgba(26, 26, 26, 0.92);
+            --shadow-sketch: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.4);
+            --shadow-elevated: 0 20px 60px rgba(0, 0, 0, 0.5);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: auto;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--paper);
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+            background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+            color: var(--ink);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  VIDEO BACKGROUND (HERO ONLY)          */
+        /* ══════════════════════════════════════ */
+        .hero-video-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            border-radius: 0;
+        }
+
+        .bg-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  3D FRAME-BY-FRAME CANVAS BACKGROUND  */
+        /* ══════════════════════════════════════ */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2;
+            pointer-events: none;
+            display: block;
+            background: transparent;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  SCROLL TRACK                          */
+        /* ══════════════════════════════════════ */
+        .scroll-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+        }
+
+        .scroll-section {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 24px;
+            pointer-events: none;
+        }
+
+        .section-content {
+            pointer-events: auto;
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 20;
+            will-change: transform, opacity;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  HERO — INTEGRATED INTO ARTWORK        */
+        /* ══════════════════════════════════════ */
+        .hero-panel {
+            background: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border: none;
+            border-radius: 0;
+            padding: clamp(20px, 4vw, 40px) 20px;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 900px;
+            width: 100%;
+            position: relative;
+            z-index: 30;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 22px;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 32px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .badge::before {
+            content: '◈';
+            font-size: 0.65rem;
+            opacity: 0.7;
+        }
+
+        .main-title {
+            font-family: 'Cinzel', 'Georgia', serif;
+            font-size: clamp(4.5rem, 14vw, 10.5rem);
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 0.95;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+            text-shadow: 0 6px 40px rgba(0, 0, 0, 0.85);
+        }
+
+        .pi-symbol {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-style: normal;
+            font-weight: 800;
+            font-size: 1.2em;
+            color: #ffffff;
+            display: inline-block;
+            margin-left: 2px;
+            text-transform: none;
+            letter-spacing: 0;
+            vertical-align: baseline;
+        }
+
+        .subtitle {
+            font-family: 'Cinzel', 'Georgia', serif;
+            font-size: clamp(1.4rem, 3.6vw, 2.4rem);
+            color: rgba(255, 255, 255, 0.92);
+            font-weight: 600;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            max-width: 850px;
+            margin: 0 auto 52px;
+            line-height: 1.3;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+        }
+
+        /* ── SCROLL CUE ── */
+        .scroll-indicator {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--ink-muted);
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: opacity 0.3s;
+        }
+
+        .scroll-indicator:hover {
+            opacity: 0.6;
+        }
+
+        .mouse-icon {
+            width: 22px;
+            height: 36px;
+            border: 1.5px solid var(--ink-faint);
+            border-radius: 16px;
+            position: relative;
+        }
+
+        .mouse-wheel {
+            width: 3px;
+            height: 7px;
+            background: var(--ink-faint);
+            border-radius: 2px;
+            position: absolute;
+            top: 7px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: scrollWheel 2.5s ease-in-out infinite;
+        }
+
+        @keyframes scrollWheel {
+            0% {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+
+            75% {
+                transform: translate(-50%, 10px);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translate(-50%, 0);
+                opacity: 0;
+            }
+        }
+
+        /* ── HERO ENTER BUTTON ── */
+        .hero-enter-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: bounceDown 2.5s ease-in-out infinite;
+            text-decoration: none;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.06);
+            position: relative;
+            padding: 0;
+        }
+
+        .hero-enter-btn img.btn-arrow-img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            transform: rotate(90deg);
+            transition: transform 0.3s ease, filter 0.3s ease;
+            filter: brightness(0) invert(1);
+            display: inline-block;
+        }
+
+        .hero-enter-btn:hover {
+            background: #ffffff;
+            color: #0a0a0a;
+            border-color: #ffffff;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.4), 0 12px 40px rgba(0, 0, 0, 0.6);
+            transform: scale(1.05);
+        }
+
+        .hero-enter-btn:hover img.btn-arrow-img {
+            transform: rotate(90deg) translateX(3px);
+            filter: brightness(0);
+        }
+
+        @keyframes bounceDown {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(8px);
+            }
+        }
+
+        /* Scroll-locked state */
+        body.scroll-locked {
+            overflow: hidden;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  EDITORIAL NARRATIVE CARDS             */
+        /*  Paper-like panels over pencil art     */
+        /* ══════════════════════════════════════ */
+        .editorial-card {
+            background: var(--surface-solid);
+            backdrop-filter: blur(20px) saturate(1.2);
+            -webkit-backdrop-filter: blur(20px) saturate(1.2);
+            border: 1px solid var(--pencil-stroke);
+            border-radius: var(--radius-lg);
+            padding: clamp(36px, 5vw, 52px);
+            box-shadow: var(--shadow-card);
+            max-width: 620px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 30;
+        }
+
+        .editorial-card .badge {
+            margin-bottom: 20px;
+        }
+
+        .editorial-card h2 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+            color: var(--ink);
+            margin-bottom: 14px;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  ASYMMETRIC DYNAMIC TILE LAYOUTS      */
+        /* ══════════════════════════════════════ */
+        .align-left {
+            margin-left: clamp(16px, 10vw, 160px) !important;
+            margin-right: auto !important;
+            text-align: left !important;
+        }
+
+        .align-right {
+            margin-right: clamp(16px, 10vw, 160px) !important;
+            margin-left: auto !important;
+            text-align: left !important;
+        }
+
+        .tilt-left,
+        .tilt-right {
+            transform: none !important;
+            transition: none;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  HUGE FLOATING MATH STATEMENT (RIGHT)  */
+        /* ══════════════════════════════════════ */
+        .floating-tile-symbol {
+            position: absolute;
+            top: 50%;
+            right: -450px;
+            transform: translateY(-50%);
+            font-family: 'Cinzel', 'Playfair Display', 'Georgia', serif;
+            font-style: italic;
+            font-size: clamp(2.5rem, 5vw, 4.2rem);
+            font-weight: 800;
+            color: var(--ink);
+            opacity: 0.88;
+            letter-spacing: 2px;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 40;
+            line-height: 1;
+        }
+
+        @media (max-width: 1440px) {
+            .floating-tile-symbol {
+                position: relative;
+                top: auto;
+                right: auto;
+                transform: none;
+                display: block;
+                margin-bottom: 20px;
+                text-align: center;
+                font-size: clamp(2rem, 6vw, 3.2rem);
+            }
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  HUGE FLOATING MATH STATEMENT (LEFT)   */
+        /* ══════════════════════════════════════ */
+        .floating-tile-symbol-left {
+            position: absolute;
+            top: 50%;
+            left: -840px;
+            transform: translateY(-50%);
+            font-family: 'Cinzel', 'Playfair Display', 'Georgia', serif;
+            font-style: italic;
+            font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+            font-weight: 800;
+            color: var(--ink);
+            opacity: 0.88;
+            letter-spacing: 2px;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 40;
+            line-height: 1;
+        }
+
+        @media (max-width: 1440px) {
+            .floating-tile-symbol-left {
+                position: relative;
+                top: auto;
+                left: auto;
+                transform: none;
+                display: block;
+                margin-bottom: 20px;
+                text-align: center;
+                font-size: clamp(1.8rem, 5.5vw, 2.8rem);
+            }
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  IN-PAGE CHAPTER DRAWER               */
+        /* ══════════════════════════════════════ */
+        .index-ch-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .index-ch-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .index-ch-grid::-webkit-scrollbar-thumb {
+            background: var(--pencil-stroke);
+            border-radius: 4px;
+        }
+
+        .index-ch-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 18px;
+            background: var(--surface-solid);
+            border: 1px solid var(--pencil-stroke);
+            border-radius: var(--radius-md);
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .index-ch-btn:hover {
+            background: var(--ink);
+            color: var(--paper);
+            transform: translateX(4px);
+        }
+
+        .index-ch-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1.5px solid var(--pencil-stroke);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .index-ch-btn:hover .index-ch-num {
+            border-color: var(--paper);
+            color: var(--paper);
+        }
+
+        .index-ch-title {
+            flex: 1;
+            text-align: left;
+        }
+
+        .index-ch-arrow {
+            font-size: 1.1rem;
+            opacity: 0.6;
+        }
+
+        /* ── THIN DECORATIVE LINE ── */
+        .editorial-card::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 1px;
+            background: var(--pencil-stroke);
+            margin: 24px auto 0;
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  EXPLORE SECTION — PATH CARDS          */
+        /* ══════════════════════════════════════ */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            width: 100%;
+            margin-top: 32px;
+        }
+
+        .action-card {
+            background: var(--surface-solid);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--pencil-line);
+            border-radius: var(--radius-md);
+            padding: 28px 24px;
+            text-decoration: none;
+            color: var(--ink);
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 200px;
+            box-shadow: var(--shadow-sketch);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 30;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            background: rgba(40, 40, 40, 0.95);
+            box-shadow: var(--shadow-elevated);
+            border-color: var(--pencil-stroke);
+        }
+
+        .card-num {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--ink-faint);
+            margin-bottom: 14px;
+            letter-spacing: 2px;
+        }
+
+        .card-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        .card-desc {
+            font-size: 0.88rem;
+            color: var(--ink-muted);
+            line-height: 1.55;
+            font-weight: 400;
+        }
+
+        .card-arrow {
+            font-size: 1.2rem;
+            color: var(--ink-faint);
+            align-self: flex-end;
+            margin-top: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .action-card:hover .card-arrow {
+            transform: translateX(4px);
+            color: var(--ink);
+        }
+
+        /* ══════════════════════════════════════ */
+        /*  FOOTER / FINAL CTA                    */
+        /* ══════════════════════════════════════ */
+        .footer-panel {
+            background: var(--surface-solid);
+            backdrop-filter: blur(20px) saturate(1.2);
+            -webkit-backdrop-filter: blur(20px) saturate(1.2);
+            border: 1px solid var(--pencil-stroke);
+            border-radius: var(--radius-lg);
+            padding: 48px 36px;
+            box-shadow: var(--shadow-card);
+            max-width: 560px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 30;
+        }
+
+        .enter-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 36px;
+            background: var(--ink);
+            color: var(--paper);
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-bottom: 28px;
+            text-transform: uppercase;
+            font-size: 0.82rem;
+        }
+
+        .enter-btn-primary:hover {
+            background: var(--graphite-light);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+        }
+
+        .designer-credit {
+            font-size: 0.75rem;
+            color: var(--ink-faint);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            line-height: 2;
+        }
+
+        .designer-name {
+            font-weight: 700;
+            color: var(--ink-soft);
+            letter-spacing: 3px;
+        }
+
+        /* ══════════════════════════════════════ */
+        /* ══════════════════════════════════════ */
+        /*  RESPONSIVE ENHANCEMENTS & BREAKPOINTS */
+        /* ══════════════════════════════════════ */
+        .scroll-section {
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding-top: max(48px, env(safe-area-inset-top));
+            padding-bottom: max(48px, env(safe-area-inset-bottom));
+            padding-left: clamp(12px, 4vw, 24px);
+            padding-right: clamp(12px, 4vw, 24px);
+        }
+
+        .enter-btn-primary, .index-ch-btn, .hero-enter-btn {
+            touch-action: manipulation;
+            min-height: 44px;
+        }
+
+        /* Large & 4K Ultrawide Display Rules (1920px, 2560px, 3840px, 3440px) */
+        @media (min-width: 1920px) {
+            .section-content {
+                max-width: 1100px;
+            }
+            .editorial-card {
+                max-width: 780px;
+            }
+        }
+
+        @media (min-width: 2560px) {
+            html {
+                font-size: 20px;
+            }
+            .section-content {
+                max-width: 1400px;
+            }
+            .editorial-card {
+                max-width: 900px;
+            }
+        }
+
+        /* Tablets & Small Laptops (max-width: 1024px) */
+        @media (max-width: 1024px) {
+            .align-left,
+            .align-right {
+                margin-left: auto !important;
+                margin-right: auto !important;
+                text-align: center !important;
+            }
+            .editorial-card {
+                max-width: 100% !important;
+                margin: 0 auto;
+            }
+        }
+
+        /* Mobile Devices (max-width: 768px) */
+        @media (max-width: 768px) {
+            .editorial-card {
+                padding: clamp(22px, 5vw, 36px) clamp(16px, 4vw, 22px);
+                border-radius: var(--radius-md);
+            }
+
+            .hero-panel {
+                padding: clamp(24px, 6vw, 36px) clamp(14px, 5vw, 24px);
+                border-radius: var(--radius-md);
+            }
+
+            .badge {
+                font-size: 0.7rem;
+                letter-spacing: 2px;
+                padding: 6px 16px;
+            }
+
+            .index-ch-grid {
+                max-height: clamp(200px, 40vh, 300px);
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .footer-panel {
+                padding: clamp(24px, 6vw, 36px) clamp(16px, 5vw, 24px);
+                border-radius: var(--radius-md);
+            }
+
+            .main-title {
+                letter-spacing: -0.5px;
+            }
+        }
+
+        /* Small Phones (max-width: 480px) */
+        @media (max-width: 480px) {
+            .scroll-section {
+                padding-top: max(32px, env(safe-area-inset-top));
+                padding-bottom: max(32px, env(safe-area-inset-bottom));
+            }
+
+            .action-card {
+                min-height: 150px;
+                padding: 18px 14px;
+            }
+
+            .enter-btn-primary {
+                width: 100%;
+                padding: 14px 20px;
+            }
+        }
+
+        /* Short Viewports (Landscape Mobile / Small Windows) */
+        @media (max-height: 600px) {
+            .scroll-section {
+                min-height: auto;
+                padding: 32px 16px;
+            }
+            .hero-panel, .editorial-card, .footer-panel {
+                padding: 16px 14px;
+            }
+            .index-ch-grid {
+                max-height: 160px;
+            }
+        }
+    </style>
+</head>
+
+<body class="scroll-locked">
+
+    <!-- ══════════════════════════════════════ -->
+    <!--  ZERO-LATENCY 3D FRAME-BY-FRAME CANVAS ENGINE -->
+    <!-- ══════════════════════════════════════ -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- ══════════════════════════════════════ -->
+    <!--  SCROLLYTELLING SECTIONS TRACK        -->
+    <!-- ══════════════════════════════════════ -->
+    <div class="scroll-container">
+
+        <!-- SECTION 01 — HERO -->
+        <section class="scroll-section" id="sec-1" style="position: relative; overflow: hidden;">
+            <!-- VIDEO BACKGROUND (HERO ONLY) -->
+            <div class="hero-video-wrap">
+                <video class="bg-video" autoplay muted loop playsinline>
+                    <source src="3.webm" type="video/webm">
+                </video>
+                <div class="bg-overlay"></div>
+            </div>
+
+            <div class="section-content">
+                <div class="hero-panel">
+                    <h1 class="main-title">Mathematics</h1>
+                    <p class="subtitle">Atul Baj<span class="pi-symbol">&pi;</span></p>
+
+                    <button class="hero-enter-btn" id="hero-enter-btn" title="Explore Content">
+                        <img src="arrow.png" alt="Down" class="btn-arrow-img">
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 02 — BOARD PYQ PAPERS (RIGHT ALIGNED) -->
+        <section class="scroll-section" id="sec-3">
+            <div class="section-content align-right" style="position: relative;">
+
+                <div class="editorial-card" style="max-width: 680px;">
+                    <div class="badge">Module 01 — Examinations</div>
+                    <h2
+                        style="font-family: 'Cinzel', serif; font-size: clamp(1.8rem, 4.5vw, 2.8rem); color: var(--ink); margin-bottom: 12px;">
+                        Board PYQ Papers</h2>
+                    <p style="font-size: 1.05rem; color: var(--ink-muted); margin-bottom: 24px; line-height: 1.6;">Class
+                        XII past year board examination papers from 2016 to 2025.</p>
+
+                    <button class="enter-btn-primary" onclick="togglePyqDrawer()"
+                        style="cursor: pointer; border: none; font-family: inherit;">
+                        <span>View All 10 Board Papers (2016–2025)</span>
+                        <span id="pyq-arrow-icon" style="font-size: 0.8rem; margin-left: 6px;">▼</span>
+                    </button>
+
+                    <!-- IN-PAGE EXPANDABLE PYQ PAPERS DRAWER -->
+                    <div id="index-pyq-drawer"
+                        style="display: none; margin-top: 24px; border-top: 1px solid var(--pencil-line); padding-top: 20px;">
+                        <div
+                            style="font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 14px; font-weight: 600;">
+                            Past Board Examination Question Papers</div>
+                        <div class="index-ch-grid">
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2025-mathematics-question-paper-pdf-mar-03-2025-1781592112.pdf">
+                                <span class="index-ch-num">2025</span>
+                                <span class="index-ch-title">Mathematics Board Paper 2025</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2024-mathematics-question-paper-pdf-feb-20-2024-1781593134.pdf">
+                                <span class="index-ch-num">2024</span>
+                                <span class="index-ch-title">Mathematics Board Paper 2024</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2023-mathematics-question-paper-pdf-feb-20-2023-1781594964.pdf">
+                                <span class="index-ch-num">2023</span>
+                                <span class="index-ch-title">Mathematics Board Paper 2023</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2022-semester-2-mathematics-question-paper-pdf-may-09-2022-1781608485.pdf">
+                                <span class="index-ch-num">2022</span>
+                                <span class="index-ch-title">Mathematics Sem 2 Paper 2022</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2022-semester-1-mathematics-question-paper-pdf-nov-29-2021-1781612214.pdf">
+                                <span class="index-ch-num">2022</span>
+                                <span class="index-ch-title">Mathematics Sem 1 Paper 2022</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2020-mathematics-question-paper-pdf-mar-11-2020-1781688174.pdf">
+                                <span class="index-ch-num">2020</span>
+                                <span class="index-ch-title">Mathematics Board Paper 2020</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2019-mathematics-question-paper-pdf-mar-05-2019-1781691523.pdf">
+                                <span class="index-ch-num">2019</span>
+                                <span class="index-ch-title">Mathematics Board Paper 2019</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2018-mathematics-question-paper-pdf-feb-26-2018-1781692128.pdf">
+                                <span class="index-ch-num">2018</span>
+                                <span class="index-ch-title">Mathematics Board Paper 2018</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2017-mathematics-question-paper-pdf-mar-15-2017-1781692870.pdf">
+                                <span class="index-ch-num">2017</span>
+                                <span class="index-ch-title">Mathematics Board Paper 2017</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=pyq/icse-class-12-2016-mathematics-question-paper-pdf-mar-15-2016-1781694233.pdf">
+                                <span class="index-ch-num">2016</span>
+                                <span class="index-ch-title">Mathematics Board Paper 2016</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 03 — STICKMAN SWING ARCADE -->
+        <section class="scroll-section" id="sec-4">
+            <div class="section-content align-left">
+                <div class="editorial-card">
+                    <div class="badge">Module 02 — Instant Arcade</div>
+                    <h2
+                        style="font-family: 'Cinzel', serif; font-size: clamp(1.8rem, 4.5vw, 2.8rem); color: var(--ink); margin-bottom: 12px;">
+                        Stickman Swing</h2>
+                    <p style="font-size: 1.05rem; color: var(--ink-muted); margin-bottom: 28px; line-height: 1.6;">
+                        Physics-based rope swinging arcade game with instant &lt;20ms load.</p>
+                    <button onclick="openGamePwdModal()" class="enter-btn-primary"
+                        style="cursor: pointer; border: none; font-family: inherit;">
+                        <span>Play Stickman Arcade</span>
+                        <span>&rarr;</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 04 — TEACHER WHITEBOARD STUDIO (RIGHT ALIGNED) -->
+        <section class="scroll-section" id="sec-5">
+            <div class="section-content align-right">
+                <div class="editorial-card">
+                    <div class="badge">Module 03 — Teacher Studio</div>
+                    <h2
+                        style="font-family: 'Cinzel', serif; font-size: clamp(1.8rem, 4.5vw, 2.8rem); color: var(--ink); margin-bottom: 12px;">
+                        Teacher Whiteboard Studio</h2>
+                    <p style="font-size: 1.05rem; color: var(--ink-muted); margin-bottom: 28px; line-height: 1.6;">
+                        Split-screen interactive whiteboard &amp; PDF question reader workspace.</p>
+                    <a href="whiteboard.html" class="enter-btn-primary">
+                        <span>Launch Whiteboard Studio</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 05 — NCERT EXEMPLAR & FORMULA SHEETS (LEFT ALIGNED) -->
+        <section class="scroll-section" id="sec-sheets">
+            <div class="section-content align-left">
+                <div class="editorial-card" style="max-width: 680px;">
+                    <div class="badge">Module 04 — NCERT Exemplar Sheets</div>
+                    <h2
+                        style="font-family: 'Cinzel', serif; font-size: clamp(1.8rem, 4.5vw, 2.8rem); color: var(--ink); margin-bottom: 12px;">
+                        Exemplar &amp; Practice Sheets</h2>
+                    <p style="font-size: 1.05rem; color: var(--ink-muted); margin-bottom: 24px; line-height: 1.6;">
+                        Official Class XII NCERT Exemplar question bank PDFs &amp; chapter formula reference sheets.</p>
+
+                    <button class="enter-btn-primary" onclick="toggleSheetsDrawer()"
+                        style="cursor: pointer; border: none; font-family: inherit;">
+                        <span>View All 13 Exemplar Sheets</span>
+                        <span id="sheets-arrow-icon" style="font-size: 0.8rem; margin-left: 6px;">▼</span>
+                    </button>
+
+                    <!-- IN-PAGE EXPANDABLE SHEETS DRAWER -->
+                    <div id="index-sheets-drawer"
+                        style="display: none; margin-top: 24px; border-top: 1px solid var(--pencil-line); padding-top: 20px;">
+                        <div
+                            style="font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 14px; font-weight: 600;">
+                            NCERT Exemplar PDF Sheets</div>
+                        <div class="index-ch-grid">
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit01_Relations_And_Functions.pdf">
+                                <span class="index-ch-num">1</span>
+                                <span class="index-ch-title">Relations &amp; Functions Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit02_Inverse_Trigonometric_Functions.pdf">
+                                <span class="index-ch-num">2</span>
+                                <span class="index-ch-title">Inverse Trig Functions Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit03_Matrices.pdf">
+                                <span class="index-ch-num">3</span>
+                                <span class="index-ch-title">Matrices Exemplar Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit04_Determinants.pdf">
+                                <span class="index-ch-num">4</span>
+                                <span class="index-ch-title">Determinants Exemplar Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit05_Continuity_And_Differentiability.pdf">
+                                <span class="index-ch-num">5</span>
+                                <span class="index-ch-title">Continuity &amp; Differentiability Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit06_Application_Of_Derivatives.pdf">
+                                <span class="index-ch-num">6</span>
+                                <span class="index-ch-title">Application of Derivatives Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit07_Integrals.pdf">
+                                <span class="index-ch-num">7</span>
+                                <span class="index-ch-title">Integrals Exemplar Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit08_Application_Of_Integrals.pdf">
+                                <span class="index-ch-num">8</span>
+                                <span class="index-ch-title">Application of Integrals Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit09_Differential_Equations.pdf">
+                                <span class="index-ch-num">9</span>
+                                <span class="index-ch-title">Differential Equations Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit10_Vector_Algebra.pdf">
+                                <span class="index-ch-num">10</span>
+                                <span class="index-ch-title">Vector Algebra Exemplar Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit11_Three_Dimensional_Geometry.pdf">
+                                <span class="index-ch-num">11</span>
+                                <span class="index-ch-title">3D Geometry Exemplar Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit12_Linear_Programming.pdf">
+                                <span class="index-ch-num">12</span>
+                                <span class="index-ch-title">Linear Programming Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                            <a class="index-ch-btn"
+                                href="whiteboard.html?pdf=books/NCERT_Exemplar_Class12_Mathematics_Optimized/Unit13_Probability.pdf">
+                                <span class="index-ch-num">13</span>
+                                <span class="index-ch-title">Probability Exemplar Sheet</span>
+                                <span class="index-ch-arrow">&#8250;</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 06 — RETURN -->
+        <section class="scroll-section" id="sec-6">
+            <div class="section-content">
+                <div class="footer-panel">
+
+                    <div class="designer-credit">
+                        <p>Designed by</p>
+                        <p class="designer-name">IBADUR RAHMAN SIDDIQUI</p>
+                        <p style="font-size: 0.65rem; margin-top: 6px; opacity: 0.5; letter-spacing: 1.5px;">Class XII
+                            Mathematics &mdash; Atul Baj&pi;</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- GAME PASSWORD MODAL -->
+    <div id="game-pwd-modal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
+        <div
+            style="background: #141518; border: 1px solid rgba(255,255,255,0.15); padding: 32px; border-radius: 16px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8);">
+            <h3 style="font-family: 'Cinzel', serif; font-size: 1.4rem; color: #ffffff; margin-bottom: 8px;">Stickman
+                Arcade Gate</h3>
+            <p style="font-size: 0.9rem; color: #888888; margin-bottom: 20px;">Enter PIN to play Stickman Swing</p>
+            <input type="password" id="game-pwd-input" placeholder="Enter PIN"
+                style="width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); color: #fff; font-size: 1.2rem; text-align: center; letter-spacing: 4px; outline: none; margin-bottom: 12px; box-sizing: border-box;">
+            <div id="game-pwd-error" style="color: #ff5555; font-size: 0.85rem; margin-bottom: 16px; display: none;">
+                Incorrect PIN. Access Denied.</div>
+            <div style="display: flex; gap: 10px; margin-top: 8px;">
+                <button onclick="closeGamePwdModal()"
+                    style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #aaa; cursor: pointer; font-weight: 600;">Cancel</button>
+                <button onclick="verifyGamePwd()"
+                    style="flex: 1; padding: 12px; border-radius: 8px; border: none; background: #ffffff; color: #000; font-weight: 700; cursor: pointer;">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openGamePwdModal() {
+            const modal = document.getElementById('game-pwd-modal');
+            const input = document.getElementById('game-pwd-input');
+            const error = document.getElementById('game-pwd-error');
+            if (modal) {
+                modal.style.display = 'flex';
+                input.value = '';
+                error.style.display = 'none';
+                setTimeout(() => input.focus(), 100);
+            }
+        }
+
+        function closeGamePwdModal() {
+            const modal = document.getElementById('game-pwd-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function verifyGamePwd() {
+            const input = document.getElementById('game-pwd-input');
+            const error = document.getElementById('game-pwd-error');
+            if (input.value === '7705') {
+                window.location.href = 'stickman_swing/index.html';
+            } else {
+                error.style.display = 'block';
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('game-pwd-input');
+            if (input) {
+                input.addEventListener('keyup', (e) => {
+                    if (e.key === 'Enter') verifyGamePwd();
+                });
+            }
+        });
+        function toggleChapterDrawer() {
+            const drawer = document.getElementById('index-chapter-drawer');
+            const arrow = document.getElementById('ch-arrow-icon');
+            if (drawer) {
+                if (drawer.style.display === 'none' || !drawer.style.display) {
+                    drawer.style.display = 'block';
+                    if (arrow) arrow.textContent = '▲';
+                } else {
+                    drawer.style.display = 'none';
+                    if (arrow) arrow.textContent = '▼';
+                }
+            }
+        }
+
+        function togglePyqDrawer() {
+            const drawer = document.getElementById('index-pyq-drawer');
+            const arrow = document.getElementById('pyq-arrow-icon');
+            if (drawer) {
+                if (drawer.style.display === 'none' || !drawer.style.display) {
+                    drawer.style.display = 'block';
+                    if (arrow) arrow.textContent = '▲';
+                } else {
+                    drawer.style.display = 'none';
+                    if (arrow) arrow.textContent = '▼';
+                }
+            }
+        }
+
+        function toggleSheetsDrawer() {
+            const drawer = document.getElementById('index-sheets-drawer');
+            const arrow = document.getElementById('sheets-arrow-icon');
+            if (drawer) {
+                if (drawer.style.display === 'none' || !drawer.style.display) {
+                    drawer.style.display = 'block';
+                    if (arrow) arrow.textContent = '▲';
+                } else {
+                    drawer.style.display = 'none';
+                    if (arrow) arrow.textContent = '▼';
+                }
+            }
+        }
+
+        (function () {
+            const canvas = document.getElementById('bg-canvas');
+            if (!canvas) return;
+
+            // Desynchronized 2D context for lowest presentation latency
+            const ctx = canvas.getContext('2d', { alpha: true });
+
+            // 45 Sequential Frames (assets/01.png to assets/45.png)
+            const TOTAL_FRAMES = 45;
+            const frameSources = [];
+            const images = new Array(TOTAL_FRAMES);
+            const decodedFlags = new Array(TOTAL_FRAMES).fill(false);
+
+            for (let i = 1; i <= TOTAL_FRAMES; i++) {
+                const numStr = String(i).padStart(2, '0');
+                frameSources.push(`assets/${numStr}.png`);
+            }
+
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Layout & Cover Math Cache
+            let dpr = 1;
+            let drawX = 0, drawY = 0, drawW = 0, drawH = 0;
+            let needsResize = true;
+            let lastRenderedIndex = -1;
+
+            function updateLayout() {
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+
+                canvas.width = Math.floor(viewportWidth * dpr);
+                canvas.height = Math.floor(viewportHeight * dpr);
+
+                // Calculate aspect ratio matching first frame or 16:9 fallback
+                const sampleImg = getClosestLoadedImage(0);
+                const imgAspect = (sampleImg && sampleImg.naturalWidth > 0) ? (sampleImg.naturalWidth / sampleImg.naturalHeight) : (16 / 9);
+                const canvasAspect = canvas.width / canvas.height;
+
+                if (canvasAspect > imgAspect) {
+                    drawW = Math.round(canvas.width);
+                    drawH = Math.round(canvas.width / imgAspect);
+                    drawX = 0;
+                    drawY = Math.round((canvas.height - drawH) / 2);
+                } else {
+                    drawW = Math.round(canvas.height * imgAspect);
+                    drawH = Math.round(canvas.height);
+                    drawX = Math.round((canvas.width - drawW) / 2);
+                    drawY = 0;
+                }
+
+                needsResize = false;
+                lastRenderedIndex = -1; // Force redraw on resize
+            }
+
+            function renderFrame(img) {
+                if (!img || !img.complete || img.naturalWidth === 0) return;
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, drawX, drawY, drawW, drawH);
+            }
+
+            function getClosestLoadedImage(index) {
+                if (images[index] && images[index].complete && images[index].naturalWidth > 0) {
+                    return images[index];
+                }
+                for (let i = index - 1; i >= 0; i--) {
+                    if (images[i] && images[i].complete && images[i].naturalWidth > 0) {
+                        return images[i];
+                    }
+                }
+                for (let i = index + 1; i < TOTAL_FRAMES; i++) {
+                    if (images[i] && images[i].complete && images[i].naturalWidth > 0) {
+                        return images[i];
+                    }
+                }
+                return null;
+            }
+
+            // ── NARRATIVE SECTION SYNCHRONIZER ──
+            // Aligns section tiles so they reach 100% full opacity precisely at the viewport center line
+            const sectionElements = [
+                { section: document.getElementById('sec-1'), el: document.querySelector('#sec-1 .section-content') },
+                { section: document.getElementById('sec-3'), el: document.querySelector('#sec-3 .section-content') },
+                { section: document.getElementById('sec-4'), el: document.querySelector('#sec-4 .section-content') },
+                { section: document.getElementById('sec-5'), el: document.querySelector('#sec-5 .section-content') },
+                { section: document.getElementById('sec-sheets'), el: document.querySelector('#sec-sheets .section-content') },
+                { section: document.getElementById('sec-6'), el: document.querySelector('#sec-6 .section-content') }
+            ];
+
+            function updateSectionContent() {
+                if (prefersReducedMotion) return;
+
+                const viewportHeight = window.innerHeight;
+
+                sectionElements.forEach((sec, idx) => {
+                    if (!sec.el) return;
+
+                    const rect = sec.el.getBoundingClientRect();
+                    const cardTop = rect.top;
+                    const cardBottom = rect.bottom;
+
+                    let opacity = 0;
+                    let translateY = 0;
+
+                    if (idx === 0) {
+                        // Hero Section: 100% visible initially, fades out as it scrolls up
+                        if (cardBottom > viewportHeight * 0.25) {
+                            opacity = 1;
+                            translateY = 0;
+                        } else {
+                            const t = Math.min(1, Math.max(0, (viewportHeight * 0.25 - cardBottom) / 200));
+                            opacity = 1 - t;
+                            translateY = -t * 20;
+                        }
+                    } else if (idx === sectionElements.length - 1) {
+                        // Final Footer Section: fades in as it enters viewport, stays 100% visible at bottom
+                        if (cardTop < viewportHeight * 0.85) {
+                            opacity = 1;
+                            translateY = 0;
+                        } else {
+                            const t = Math.min(1, Math.max(0, (cardTop - viewportHeight * 0.85) / 200));
+                            opacity = 1 - t;
+                            translateY = t * 24;
+                        }
+                    } else {
+                        // Middle Section Tiles:
+                        // 1. Enter from bottom: smoothly fades in as cardTop enters viewport (lower 20% height)
+                        // 2. READABLE ZONE: STAY 100% FULLY VISIBLE (opacity = 1, translateY = 0) whenever card is in viewport!
+                        // 3. Exit at top: fades out only when cardBottom goes off the top 60px of screen!
+
+                        if (cardTop > viewportHeight * 0.80) {
+                            // Approaching from bottom of viewport
+                            const t = Math.min(1, (cardTop - viewportHeight * 0.80) / (viewportHeight * 0.20));
+                            opacity = 1 - t;
+                            translateY = t * 24;
+                        } else if (cardBottom < 60) {
+                            // Exiting off top of screen
+                            const t = Math.min(1, (60 - cardBottom) / 120);
+                            opacity = 1 - t;
+                            translateY = -t * 20;
+                        } else {
+                            // FULLY IN READABLE VIEWPORT ZONE: 100% VISIBLE!
+                            opacity = 1;
+                            translateY = 0;
+                        }
+                    }
+
+                    sec.el.style.opacity = Math.max(0, Math.min(1, opacity)).toFixed(3);
+                    sec.el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`;
+                    sec.el.style.pointerEvents = opacity > 0.1 ? 'auto' : 'none';
+                });
+            }
+
+            let targetProgress = 0;
+            let currentProgress = 0;
+            let rafId = null;
+
+            function getScrollProgress() {
+                const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+                const scrollY = Math.max(0, window.scrollY);
+                return scrollable > 0 ? Math.min(1, Math.max(0, scrollY / scrollable)) : 0;
+            }
+
+            function drawCurrentState() {
+                rafId = null;
+
+                if (needsResize) {
+                    updateLayout();
+                }
+
+                const diff = targetProgress - currentProgress;
+                if (Math.abs(diff) < 0.0001) {
+                    currentProgress = targetProgress;
+                } else {
+                    currentProgress += diff * 0.18; // Responsive smooth damping physics
+                    rafId = requestAnimationFrame(drawCurrentState);
+                }
+
+                // Synchronize section contents with viewport center line position
+                updateSectionContent();
+
+                // Pin-sharp frame selection
+                const targetIndex = Math.round(Math.min(TOTAL_FRAMES - 1, Math.max(0, currentProgress * (TOTAL_FRAMES - 1))));
+                const img = getClosestLoadedImage(targetIndex);
+
+                if (img) {
+                    ctx.globalAlpha = 1.0;
+                    renderFrame(img);
+                } else if (!rafId) {
+                    // Re-schedule draw if image for target index is still loading
+                    rafId = requestAnimationFrame(drawCurrentState);
+                }
+            }
+
+            function onScroll() {
+                targetProgress = getScrollProgress();
+                if (!rafId) {
+                    rafId = requestAnimationFrame(drawCurrentState);
+                }
+            }
+
+            function onResize() {
+                needsResize = true;
+                onScroll();
+            }
+
+            // Off-thread GPU Decoding Preloader
+            frameSources.forEach((src, idx) => {
+                const img = new Image();
+                images[idx] = img; // Assign immediately so images[idx] is available!
+                img.onload = () => {
+                    if (!rafId) {
+                        rafId = requestAnimationFrame(drawCurrentState);
+                    }
+                };
+                img.onerror = (e) => {
+                    console.error("Frame load error for path:", src);
+                };
+                img.src = src;
+            });
+
+            // Passive Listeners
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onResize, { passive: true });
+
+            // Initial Trigger
+            updateLayout();
+            onScroll();
+        })();
+
+        // ═══════════════════════════════════════
+        //  HERO SCROLL-LOCK GATE
+        // ═══════════════════════════════════════
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+
+        window.scrollTo(0, 0);
+
+        function unlockScroll() {
+            document.body.classList.remove('scroll-locked');
+        }
+
+        const heroBtn = document.getElementById('hero-enter-btn');
+        if (heroBtn) {
+            heroBtn.addEventListener('click', function () {
+                unlockScroll();
+                const target = document.getElementById('sec-3') || document.querySelectorAll('.scroll-section')[1];
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        }
+
+        // Auto-unlock scroll gate on scroll wheel or swipe down
+        window.addEventListener('wheel', function (e) {
+            if (e.deltaY > 0) unlockScroll();
+        }, { passive: true });
+
+        let touchStartY = 0;
+        window.addEventListener('touchstart', function (e) {
+            if (e.touches && e.touches.length > 0) touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        window.addEventListener('touchmove', function (e) {
+            if (e.touches && e.touches.length > 0 && (touchStartY - e.touches[0].clientY > 10)) {
+                unlockScroll();
+            }
+        }, { passive: true });
+
+        // Ensure page is never stuck if reloaded below top
+        window.addEventListener('load', function () {
+            if (window.scrollY > 50) {
+                unlockScroll();
+            } else {
+                window.scrollTo(0, 0);
+            }
+        });
+    </script>
+</body>
+
+</html>
