@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🤸 Stickman Swing - Physics Arcade</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Exit Game Button -->
+        <a href="../index.html" class="exit-game-btn" title="Exit Game">&#8592; Exit Game</a>
+
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Touch / Mouse Instruction Overlay -->
+        <div id="touch-hint" class="touch-hint-box">
+            <span>👇 TAP &amp; HOLD TO GRAPPLE &amp; SWING | RELEASE TO LAUNCH</span>
+        </div>
+    </div>
+
+    <!-- Modular Game Scripts -->
+    <script src="src/utils.js"></script>
+    <script src="src/sound.js"></script>
+    <script src="src/graphics.js"></script>
+    <script src="src/physics.js"></script>
+    <script src="src/stickman.js"></script>
+    <script src="src/level.js"></script>
+    <script src="src/ui.js"></script>
+    <script src="src/game.js"></script>
+</body>
+</html>
